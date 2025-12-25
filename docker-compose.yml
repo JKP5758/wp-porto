@@ -1,0 +1,55 @@
+services:
+  db:
+    image: mariadb:11.2
+    container_name: wp_database
+    restart: always
+    environment:
+      MARIADB_DATABASE: ${DB_NAME}
+      MARIADB_USER: ${DB_USER}
+      MARIADB_PASSWORD: ${DB_PASSWORD}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+    ports:
+      - "33060:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+    # --- RESOURCE LIMITER UNTUK DATABASE ---
+    deploy:
+      resources:
+        limits:
+          cpus: '0.50'      # Maksimal 50% CPU
+          memory: 1024M      # Maksimal 1GB RAM
+    networks:
+      - wp_network
+
+  wordpress:
+    image: wordpress:latest
+    container_name: wp_app
+    restart: always
+    depends_on:
+      - db
+    ports:
+      - "8888:80"
+    environment:
+      WORDPRESS_DB_HOST: db:3306
+      WORDPRESS_DB_USER: ${DB_USER}
+      WORDPRESS_DB_PASSWORD: ${DB_PASSWORD}
+      WORDPRESS_DB_NAME: ${DB_NAME}
+    volumes:
+      - ./wp-content:/var/www/html/wp-content
+      # --- MEMASUKKAN KONFIGURASI PHP CUSTOM ---
+      - ./uploads.ini:/usr/local/etc/php/conf.d/uploads.ini
+    # --- RESOURCE LIMITER UNTUK WORDPRESS ---
+    deploy:
+      resources:
+        limits:
+          cpus: '0.75'      # Maksimal 75% CPU
+          memory: 2048M     # Maksimal 2GB RAM
+    networks:
+      - wp_network
+
+networks:
+  wp_network:
+    driver: bridge
+
+volumes:
+  db_data:

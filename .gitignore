@@ -1,0 +1,25 @@
+# --- Security ---
+.env
+*.sql
+sql-dumps/
+
+# --- WordPress Specific ---
+wp-content/uploads/
+wp-content/upgrade/
+wp-content/cache/
+wp-content/blogs.dir/
+wp-content/*.log
+
+# --- Docker & System ---
+db_data/
+.DS_Store
+thumbs.db
+*.log
+node_modules/
+.vscode/
+.idea/
+
+# --- Keep directory structure but ignore contents ---
+!wp-content/themes/
+!wp-content/plugins/
+!wp-content/uploads/.gitkeep
